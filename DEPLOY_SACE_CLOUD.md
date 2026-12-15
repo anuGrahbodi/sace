@@ -1,51 +1,45 @@
-# Panduan Deploy Gratis 100% ke `https://sace.cloud` (Cloudflare Workers + Durable Objects)
+# Deploy Sacé to `https://sace.cloud` (100% Free on Cloudflare Workers)
 
-Panduan singkat ini menaikkan **Sacé — Safe Café Camera** ke domain **`https://sace.cloud`** dengan biaya **Rp0/bulan (tanpa kartu kredit)**, **SSL HTTPS resmi gratis**, **0ms cold start**, dan kapasitas gratis yang nyaman untuk **100 hingga ~3.000 pengguna harian**.
-
----
-
-## Langkah 1 — Hubungkan Domain `sace.cloud` ke Cloudflare (Gratis)
-1. Buat akun gratis di https://dash.cloudflare.com (hanya email & password, **tidak perlu kartu kredit**).
-2. Klik **Add a domain** → ketik `sace.cloud` → pilih paket **Free ($0)**.
-3. Cloudflare akan menampilkan **2 alamat Nameserver** (contoh: `ada.ns.cloudflare.com` & `bob.ns.cloudflare.com`).
-4. Masuk ke dashboard **IDWebhost** → menu **Domain** → klik `sace.cloud` → **Nameservers** → ubah ke 2 Nameserver dari Cloudflare → **Simpan**.
-5. Tunggu 5–30 menit hingga status `sace.cloud` di Cloudflare berubah menjadi **Active** (SSL HTTPS otomatis aktif).
+Deploy **Sacé — Safe Café Camera** to **`https://sace.cloud`** at **$0/month** (no credit card required), with automatic HTTPS SSL, 0ms cold starts, global Edge CDN, and SQLite Durable Objects WebSocket Hibernation (100,000 requests/day free — easily supporting 100 to ~3,000 daily users).
 
 ---
 
-## Langkah 2 — Deploy Aplikasi ke Cloudflare (1 Perintah)
-Buka terminal di folder `d:\sace`, lalu login sekali ke akun Cloudflare Anda:
+## Step 1 — Connect `sace.cloud` to Cloudflare (Free)
+1. Create a free account at https://dash.cloudflare.com (no credit card required).
+2. Click **Add a domain** → enter `sace.cloud` → choose the **Free ($0)** plan.
+3. Copy the 2 Cloudflare **Nameservers** assigned to your domain (`*.ns.cloudflare.com`).
+4. Update the custom nameservers for `sace.cloud` in your domain registrar dashboard and wait for the status in Cloudflare to become **Active**.
+
+---
+
+## Step 2 — Deploy via GitHub Auto-Deploy (Recommended) or CLI
+
+### Option A — GitHub Auto-Deploy (Cloudflare Dashboard)
+1. Go to **Cloudflare Dashboard → Compute → Workers & Pages → Create**.
+2. Choose **Import a repository (GitHub)** and select `anuGrahbodi/sace`.
+3. Configure:
+   - **Project name:** `sace`
+   - **Build command:** `npm run build`
+   - **Deploy command:** `npx wrangler deploy`
+4. Click **Save and Deploy**. Every future push to `main` deploys automatically.
+
+### Option B — Deploy via Wrangler CLI
 ```powershell
 npx wrangler login
-```
-*(Browser akan terbuka — klik **Allow** untuk mengizinkan Wrangler.)*
-
-Lalu build dan deploy ke Cloudflare Edge:
-```powershell
 npm run cf:deploy
 ```
-Dalam beberapa detik aplikasi Anda sudah live di `https://sace.<subdomain-anda>.workers.dev`!
 
 ---
 
-## Langkah 3 — Pasang Custom Domain `https://sace.cloud`
-1. Buka **Cloudflare Dashboard** → **Compute (Workers)** → **Workers & Pages** → klik worker **`sace`**.
-2. Buka tab **Settings** → bagian **Domains & Routes** → klik **+ Add** → pilih **Custom domain**.
-3. Masukkan **`sace.cloud`** → klik **Add domain**.
-4. *(Opsional)* Ulangi untuk **`www.sace.cloud`**.
-5. Cloudflare otomatis membuat DNS record dan menerbitkan **sertifikat SSL HTTPS resmi gratis** dalam 1–2 menit!
+## Step 3 — Bind Custom Domain `https://sace.cloud`
+1. Open **Cloudflare Dashboard → Compute → Workers & Pages → `sace`**.
+2. Go to **Settings → Domains & Routes → + Add → Custom domain**.
+3. Enter **`sace.cloud`** (and optionally **`www.sace.cloud`**) → click **Add domain**.
+4. Cloudflare automatically creates the DNS records and issues a free HTTPS SSL certificate within 1–2 minutes.
 
 ---
 
-## Langkah 4 — Daftarkan ke Google Search Console (Agar Cepat Naik di Google)
-1. Buka https://search.google.com/search-console → tambah properti **`sace.cloud`**.
-2. Verifikasi DNS (Cloudflare mendukung verifikasi otomatis 1 klik).
-3. Masuk ke menu **Sitemaps** → masukkan `https://sace.cloud/sitemap.xml` → klik **Submit**.
-
----
-
-## Update Aplikasi di Masa Depan
-Setiap kali Anda mengubah kode frontend atau worker di `d:\sace`, cukup jalankan satu perintah ini:
-```powershell
-npm run cf:deploy
-```
+## Step 4 — Submit Sitemap to Google Search Console
+1. Open https://search.google.com/search-console and add property **`sace.cloud`**.
+2. Verify domain ownership via Cloudflare DNS.
+3. Under **Sitemaps**, submit `https://sace.cloud/sitemap.xml`.

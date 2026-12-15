@@ -75,7 +75,7 @@ if (!isDevFlag) {
       res
         .status(503)
         .send(
-          '<h1>Sacé belum di-build</h1><p>Jalankan <code>npm run build</code> lalu <code>npm start</code>.</p>'
+          '<h1>Sacé is not built yet</h1><p>Run <code>npm run build</code> then <code>npm start</code>.</p>'
         );
     });
   }
@@ -104,10 +104,10 @@ httpsServer.listen(PORT, '0.0.0.0', () => {
   if (isDevFlag) {
     console.log(`  Signaling Backend : https://localhost:${PORT} (proxied via Vite :${PUBLIC_PORT})`);
   }
-  console.log(`  Akses Lokal       : https://localhost:${displayPort}`);
-  console.log(`  Akses LAN (HP)    : https://${network.primaryIp}:${displayPort}`);
+  console.log(`  Local Access      : https://localhost:${displayPort}`);
+  console.log(`  LAN Access (Phone): https://${network.primaryIp}:${displayPort}`);
   if (network.interfaces.length > 1) {
-    console.log('  Interface LAN lain:');
+    console.log('  Other LAN interfaces:');
     for (const iface of network.interfaces) {
       if (iface.address !== network.primaryIp) {
         console.log(
@@ -117,7 +117,7 @@ httpsServer.listen(PORT, '0.0.0.0', () => {
     }
   }
   if (isTunnelEnabled) {
-    console.log('  HTTPS Tunnel      : Memulai Cloudflare Quick Tunnel...');
+    console.log('  HTTPS Tunnel      : Starting Cloudflare Quick Tunnel...');
   }
   console.log('======================================================');
   console.log('');
@@ -131,15 +131,15 @@ if (loopbackHttpServer) {
         activeTunnelUrl = url;
         tunnelState = 'ready';
         console.log('======================================================');
-        console.log('  CLOUDFLARE HTTPS TUNNEL AKTIF (Tanpa Firewall/SSL Warning)');
-        console.log(`  URL Publik (HP & Laptop): ${url}`);
-        console.log('  QR Code otomatis menggunakan URL Tunnel ini!');
+        console.log('  CLOUDFLARE HTTPS TUNNEL ACTIVE (No Firewall/SSL Warning)');
+        console.log(`  Public URL (Phone & Laptop): ${url}`);
+        console.log('  QR Code automatically uses this Tunnel URL!');
         console.log('======================================================');
         console.log('');
       },
       onError: (err) => {
         tunnelState = 'error';
-        console.error('Gagal menjalankan Cloudflare Tunnel:', err.message);
+        console.error('Failed to start Cloudflare Tunnel:', err.message);
       },
     });
   });

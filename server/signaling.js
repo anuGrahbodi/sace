@@ -165,7 +165,7 @@ export function attachSignalingServer(httpServers) {
         case 'register-broadcaster': {
           const roomId = sanitizeRoomId(msg.roomId);
           if (!roomId) {
-            safeSend(ws, { type: 'error', code: 'INVALID_ROOM', message: 'Room ID tidak valid' });
+            safeSend(ws, { type: 'error', code: 'INVALID_ROOM', message: 'Invalid room ID' });
             return;
           }
 
@@ -180,7 +180,7 @@ export function attachSignalingServer(httpServers) {
             safeSend(ws, {
               type: 'error',
               code: 'ROOM_TAKEN',
-              message: 'Room ID sedang dipakai perangkat lain',
+              message: 'Room ID is already active on another device',
             });
             return;
           }
@@ -240,7 +240,7 @@ export function attachSignalingServer(httpServers) {
         case 'join-room': {
           const roomId = sanitizeRoomId(msg.roomId);
           if (!roomId) {
-            safeSend(ws, { type: 'error', code: 'INVALID_ROOM', message: 'Kode room tidak valid' });
+            safeSend(ws, { type: 'error', code: 'INVALID_ROOM', message: 'Invalid room code' });
             return;
           }
 
