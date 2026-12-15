@@ -59,6 +59,7 @@ function isAllowedOrigin(request, url) {
   try {
     const o = new URL(origin);
     if (o.hostname === 'localhost' || o.hostname === '127.0.0.1') return true;
+    if (o.hostname === 'sace.site' || o.hostname.endsWith('.sace.site')) return true;
     if (o.hostname === 'sace.cloud' || o.hostname.endsWith('.sace.cloud')) return true;
     if (o.hostname.endsWith('.workers.dev')) return true;
   } catch {

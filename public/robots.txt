@@ -6,4 +6,4 @@ Disallow: /permission
 Disallow: /blank-screen
 Disallow: /api/
 
-Sitemap: https://sace.cloud/sitemap.xml
+Sitemap: https://sace.site/sitemap.xml

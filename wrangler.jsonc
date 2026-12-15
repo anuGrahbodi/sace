@@ -3,6 +3,10 @@
   "name": "sace",
   "main": "worker/index.js",
   "compatibility_date": "2026-03-01",
+  "routes": [
+    { "pattern": "sace.site", "custom_domain": true },
+    { "pattern": "www.sace.site", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
