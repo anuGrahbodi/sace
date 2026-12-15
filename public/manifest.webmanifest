@@ -1,0 +1,17 @@
+{
+  "name": "Sacé — Safe Café Camera",
+  "short_name": "Sacé",
+  "description": "Watch your laptop safely from your phone via instant QR code & live camera.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#121212",
+  "theme_color": "#121212",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

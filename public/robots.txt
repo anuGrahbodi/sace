@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /watch/
+Disallow: /camera
+Disallow: /permission
+Disallow: /blank-screen
+Disallow: /api/
+
+Sitemap: https://sace.cloud/sitemap.xml

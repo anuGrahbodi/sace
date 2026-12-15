@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.certs/
+.bin/
+.wrangler/
+*.log
+.DS_Store
+Thumbs.db
+
