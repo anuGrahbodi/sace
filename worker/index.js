@@ -14,6 +14,86 @@ const SECURITY_HEADERS = {
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' wss: https:; font-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
 };
 
+function getRouteSeoMeta(pathname) {
+  if (pathname === '/scan') {
+    return {
+      title: 'Scan QR Code — Sacé Safe Café Camera',
+      description:
+        'Scan the cyan QR code on your laptop with your phone to watch your café desk live via private peer-to-peer WebRTC.',
+      canonical: 'https://sace.site/scan',
+      isPrivate: false,
+    };
+  }
+
+  const isPrivate =
+    pathname.startsWith('/watch/') ||
+    pathname.startsWith('/camera') ||
+    pathname === '/permission' ||
+    pathname === '/blank-screen';
+
+  if (isPrivate) {
+    return {
+      title: 'Live Camera Session — Sacé Safe Café Camera',
+      description: 'Private peer-to-peer live café camera session powered by Sacé.',
+      canonical: 'https://sace.site/',
+      isPrivate: true,
+    };
+  }
+
+  return {
+    title: 'Sacé — Safe Café Camera | Watch Your Laptop Safely from Your Phone',
+    description:
+      'Sacé (Safe Café Camera) turns your laptop webcam into a private, peer-to-peer live security camera. Scan the QR code with your phone to watch your desk safely while you step away.',
+    canonical: 'https://sace.site/',
+    isPrivate: false,
+  };
+}
+
+function applyEdgeSeoRewriter(response, meta) {
+  return new HTMLRewriter()
+    .on('title', {
+      element(el) {
+        el.setInnerContent(meta.title);
+      },
+    })
+    .on('meta[name="description"]', {
+      element(el) {
+        el.setAttribute('content', meta.description);
+      },
+    })
+    .on('link[rel="canonical"]', {
+      element(el) {
+        el.setAttribute('href', meta.canonical);
+      },
+    })
+    .on('meta[property="og:url"]', {
+      element(el) {
+        el.setAttribute('content', meta.canonical);
+      },
+    })
+    .on('meta[property="og:title"]', {
+      element(el) {
+        el.setAttribute('content', meta.title);
+      },
+    })
+    .on('meta[property="og:description"]', {
+      element(el) {
+        el.setAttribute('content', meta.description);
+      },
+    })
+    .on('meta[name="twitter:title"]', {
+      element(el) {
+        el.setAttribute('content', meta.title);
+      },
+    })
+    .on('meta[name="twitter:description"]', {
+      element(el) {
+        el.setAttribute('content', meta.description);
+      },
+    })
+    .transform(response);
+}
+
 function sanitizeRoomId(raw) {
   if (typeof raw !== 'string') return '';
   return raw
@@ -87,6 +167,12 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    // Consolidate all SEO authority on the canonical apex domain https://sace.site
+    if (url.hostname === 'www.sace.site') {
+      const target = new URL(url.pathname + url.search, 'https://sace.site');
+      return Response.redirect(target.toString(), 301);
+    }
+
     if (url.pathname === '/api/health') {
       return withSecurityHeaders(
         Response.json({
@@ -144,15 +230,23 @@ export default {
     }
 
     const assetResponse = await env.ASSETS.fetch(request);
-    const isPrivateRoute =
-      url.pathname.startsWith('/watch/') ||
-      url.pathname.startsWith('/camera') ||
-      url.pathname === '/permission' ||
-      url.pathname === '/blank-screen';
+    const contentType = assetResponse.headers.get('content-type') || '';
+    const isHtml = contentType.includes('text/html');
+    const isHashedAsset = url.pathname.startsWith('/assets/');
+
+    if (isHtml) {
+      const meta = getRouteSeoMeta(url.pathname);
+      const rewritten = applyEdgeSeoRewriter(assetResponse, meta);
+      const extraHeaders = {
+        'Cache-Control': 'public, max-age=0, must-revalidate',
+        ...(meta.isPrivate ? { 'X-Robots-Tag': 'noindex, nofollow' } : {}),
+      };
+      return withSecurityHeaders(rewritten, extraHeaders);
+    }
 
     return withSecurityHeaders(
       assetResponse,
-      isPrivateRoute ? { 'X-Robots-Tag': 'noindex, nofollow' } : {}
+      isHashedAsset ? { 'Cache-Control': 'public, max-age=31536000, immutable' } : {}
     );
   },
 };
@@ -262,7 +356,6 @@ export class SignalingRoom extends DurableObject {
       return;
     }
 
-    // Per-socket sliding-window rate limit (anti-bot / anti-quota-drain)
     const now = Date.now();
     let att = this._getAttachment(ws);
     if (!att.rlWindowStart || now - att.rlWindowStart > RATE_LIMIT_WINDOW_MS) {

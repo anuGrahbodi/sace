@@ -1,5 +1,7 @@
 # Sacé — Safe Café Camera
 
+**Live App:** https://sace.site
+
 Watch your laptop on the café desk safely from your phone via instant QR code & peer-to-peer WebRTC live streaming.
 
 Built with **React 18 + React Router v5**, **WebRTC P2P**, **Cloudflare Workers + SQLite Durable Objects (WebSocket Hibernation)**, and a self-hosted **Local LAN HTTPS** mode that works 100% offline without internet.

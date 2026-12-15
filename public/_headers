@@ -5,14 +5,27 @@
   Permissions-Policy: camera=(self), microphone=(self), display-capture=(), geolocation=()
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' wss: https:; font-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
 
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/scan
+  Cache-Control: public, max-age=0, must-revalidate
+
 /watch/*
   X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
 
 /camera*
   X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
 
 /permission
   X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
 
 /blank-screen
   X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
