@@ -40,7 +40,7 @@ export default function PermissionPage() {
       <main className="permission-center">
         <div className="permission-prompt-row" role="status" aria-live="polite">
           <span className="permission-triangle" aria-hidden="true" />
-          <span>grant camera access</span>
+          <span>Grant camera access</span>
           <span className="permission-triangle" aria-hidden="true" />
         </div>
 
@@ -50,14 +50,14 @@ export default function PermissionPage() {
             <div className="permission-actions">
               <button
                 type="button"
-                className="sace-btn sace-btn-cyan sace-btn-sm"
+                className="sace-btn sace-btn-primary sace-btn-sm"
                 onClick={handleRetry}
               >
                 Try Again
               </button>
               <button
                 type="button"
-                className="sace-btn sace-btn-dark sace-btn-sm"
+                className="sace-btn sace-btn-secondary sace-btn-sm"
                 onClick={() => history.push('/')}
               >
                 Back

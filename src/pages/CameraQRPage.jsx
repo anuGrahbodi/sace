@@ -60,8 +60,8 @@ export default function CameraQRPage() {
       margin: 1,
       errorCorrectionLevel: 'M',
       color: {
-        dark: '#3f4747',
-        light: '#5ce1e6',
+        dark: '#0b0d0e',
+        light: '#4ce0e8',
       },
     })
       .then((url) => {
@@ -135,56 +135,54 @@ export default function CameraQRPage() {
       />
 
       <main className="sace-stage-wrap">
-        <section className="sace-card" aria-label="Scan QR to Watch Camera">
-          <div className="camera-qr-row">
-            <div className="devices-pair-wrap">
-              <div className="devices-connector-arch" aria-hidden="true" />
+        <div className="sace-container">
+          <section className="sace-card" aria-label="Scan QR to Watch Camera">
+            <div className="camera-qr-row">
+              <div className="devices-pair-wrap">
+                <div className="devices-connector-arch" aria-hidden="true" />
 
-              <LaptopFrame caption="this device's cam">
-                <video
-                  ref={videoRef}
-                  autoPlay
-                  playsInline
-                  muted
-                  className={facingMode === 'user' ? 'video-mirrored' : ''}
-                />
-              </LaptopFrame>
+                <LaptopFrame caption="1. Laptop (Camera)">
+                  <video
+                    ref={videoRef}
+                    autoPlay
+                    playsInline
+                    muted
+                    className={facingMode === 'user' ? 'video-mirrored' : ''}
+                  />
+                </LaptopFrame>
 
-              <PhoneFrame variant="steps">
-                <div className="phone-steps-content">
-                  <p className="phone-steps-heading">
-                    scan to
-                    <br />
-                    watch
-                  </p>
-                  <ol className="phone-steps-list">
-                    <li>
-                      <span className="step-hl-white">1. connect</span> devices to the same wi-fi
-                    </li>
-                    <li>
-                      <span className="step-hl-cyan">2. scan</span> the qr with your phone
-                    </li>
-                    <li>
-                      <span className="step-hl-white">3. watch</span>
-                    </li>
-                  </ol>
+                <PhoneFrame variant="steps">
+                  <div className="phone-steps-content">
+                    <p className="phone-steps-heading">Scan to watch</p>
+                    <ol className="phone-steps-list">
+                      <li>
+                        <span className="step-hl-white">1. Connect</span> to Wi-Fi or mobile data
+                      </li>
+                      <li>
+                        <span className="step-hl-cyan">2. Scan</span> this QR with your phone
+                      </li>
+                      <li>
+                        <span className="step-hl-white">3. Watch</span> live safely
+                      </li>
+                    </ol>
+                  </div>
+                </PhoneFrame>
+              </div>
+
+              <div className="qr-column">
+                <div className="qr-cyan-box">
+                  {qrDataUrl ? (
+                    <img src={qrDataUrl} alt={`QR Code Room ${roomId}`} />
+                  ) : (
+                    <span style={{ color: '#0b0d0e', fontSize: '0.85rem', fontWeight: 600 }}>
+                      Generating QR...
+                    </span>
+                  )}
                 </div>
-              </PhoneFrame>
-            </div>
-
-            <div className="qr-column">
-              <div className="qr-cyan-box">
-                {qrDataUrl ? (
-                  <img src={qrDataUrl} alt={`QR Code Room ${roomId}`} />
-                ) : (
-                  <span style={{ color: '#2b3232', fontSize: '0.85rem', fontWeight: 600 }}>
-                    generating qr...
-                  </span>
-                )}
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
       </main>
 
       <Footer />

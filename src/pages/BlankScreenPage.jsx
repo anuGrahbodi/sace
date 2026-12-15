@@ -135,15 +135,15 @@ export default function BlankScreenPage() {
           onTouchEnd={(e) => e.stopPropagation()}
           aria-label="Hide notice"
         >
-          x
+          ×
         </button>
 
         <div className="blank-notice-box">
           <span className="blank-countdown">{countdown}</span>
           <p className="blank-hint-text">
-            press esc to exit on
+            Press Esc to exit
             <br />
-            this blank screen
+            blank screen mode
           </p>
         </div>
       </div>

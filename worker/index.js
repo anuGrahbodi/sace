@@ -6,6 +6,7 @@ const RATE_LIMIT_WINDOW_MS = 10_000; // 10 second sliding window
 const RATE_LIMIT_MAX_MESSAGES = 60; // Max 60 messages per 10s per socket
 
 const SECURITY_HEADERS = {
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'no-referrer',
@@ -14,12 +15,53 @@ const SECURITY_HEADERS = {
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' wss: https:; font-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
 };
 
+const STATIC_SPA_ROUTES = new Set([
+  '/',
+  '/scan',
+  '/permission',
+  '/camera',
+  '/camera/connected',
+  '/blank-screen',
+]);
+
+function isKnownAppRoute(pathname) {
+  if (STATIC_SPA_ROUTES.has(pathname)) return true;
+  if (/^\/watch\/[A-Za-z0-9_-]{3,32}$/.test(pathname)) return true;
+  return false;
+}
+
+const NOT_FOUND_HTML = `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>404 — Page Not Found | Sacé Safe Café Camera</title>
+    <style>
+      body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #0b0d0e; color: #f4f7f8; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; padding: 24px; }
+      main { max-width: 440px; width: 100%; background: #16191b; border: 1px solid #2a3035; border-radius: 20px; padding: 36px 28px; text-align: center; }
+      .badge { display: inline-block; padding: 4px 10px; border-radius: 6px; background: rgba(76, 224, 232, 0.14); color: #4ce0e8; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; margin-bottom: 12px; }
+      h1 { margin: 0 0 10px; font-size: 24px; line-height: 1.25; }
+      p { margin: 0 0 24px; color: #b0b9c1; font-size: 15px; line-height: 1.55; }
+      a { display: inline-flex; align-items: center; justify-content: center; height: 46px; padding: 0 24px; border-radius: 12px; background: #4ce0e8; color: #0b0d0e; font-weight: 700; font-size: 15px; text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <span class="badge">404 NOT FOUND</span>
+      <h1>This page doesn&apos;t exist.</h1>
+      <p>The link may be broken or the camera session has ended. Return to Sacé to start or scan a live safe camera.</p>
+      <a href="/">Back to Sacé</a>
+    </main>
+  </body>
+</html>`;
+
 function getRouteSeoMeta(pathname) {
   if (pathname === '/scan') {
     return {
       title: 'Scan QR Code — Sacé Safe Café Camera',
       description:
-        'Scan the cyan QR code on your laptop with your phone to watch your café desk live via private peer-to-peer WebRTC.',
+        'Scan the cyan QR code on your laptop with your phone to watch your café desk live via private peer-to-peer WebRTC—free, zero app install.',
       canonical: 'https://sace.site/scan',
       isPrivate: false,
     };
@@ -41,16 +83,16 @@ function getRouteSeoMeta(pathname) {
   }
 
   return {
-    title: 'Sacé — Safe Café Camera | Watch Your Laptop Safely from Your Phone',
+    title: 'Sacé — Safe Café Camera | Watch Your Laptop on Phone',
     description:
-      'Sacé (Safe Café Camera) turns your laptop webcam into a private, peer-to-peer live security camera. Scan the QR code with your phone to watch your desk safely while you step away.',
+      'Turn your laptop webcam into a private peer-to-peer café camera. Scan the QR code with your phone to watch your desk safely—free, zero app install.',
     canonical: 'https://sace.site/',
     isPrivate: false,
   };
 }
 
-function applyEdgeSeoRewriter(response, meta) {
-  return new HTMLRewriter()
+function applyEdgeSeoRewriter(response, meta, pathname) {
+  const rewriter = new HTMLRewriter()
     .on('title', {
       element(el) {
         el.setInnerContent(meta.title);
@@ -90,8 +132,18 @@ function applyEdgeSeoRewriter(response, meta) {
       element(el) {
         el.setAttribute('content', meta.description);
       },
-    })
-    .transform(response);
+    });
+
+  // Google Structured Data Policy: only emit FAQPage/HowTo JSON-LD on '/' where they are visibly rendered
+  if (pathname !== '/') {
+    rewriter.on('script[type="application/ld+json"]', {
+      element(el) {
+        el.remove();
+      },
+    });
+  }
+
+  return rewriter.transform(response);
 }
 
 function sanitizeRoomId(raw) {
@@ -167,10 +219,31 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // Consolidate all SEO authority on the canonical apex domain https://sace.site
-    if (url.hostname === 'www.sace.site') {
+    // Enforce canonical HTTPS + apex domain https://sace.site in production (301 Permanent Redirect)
+    // Skip redirect in local `wrangler dev` (where Host or CF-Connecting-IP is loopback/empty)
+    const cfIp = request.headers.get('CF-Connecting-IP') || '';
+    const hostHeader = (request.headers.get('Host') || '').toLowerCase();
+    const isLocalDev =
+      hostHeader.startsWith('127.0.0.1') ||
+      hostHeader.startsWith('localhost') ||
+      hostHeader.startsWith('[::1]') ||
+      cfIp === '127.0.0.1' ||
+      cfIp === '::1' ||
+      cfIp === '';
+    const isProdHost = url.hostname === 'sace.site' || url.hostname === 'www.sace.site';
+    const forwardedProto = request.headers.get('X-Forwarded-Proto') || url.protocol.replace(':', '');
+    if (!isLocalDev && isProdHost && (forwardedProto === 'http' || url.hostname === 'www.sace.site')) {
       const target = new URL(url.pathname + url.search, 'https://sace.site');
       return Response.redirect(target.toString(), 301);
+    }
+
+    // Normalize trailing slashes on known SPA routes (e.g., /scan/ -> /scan)
+    if (url.pathname.length > 1 && url.pathname.endsWith('/')) {
+      const cleanPath = url.pathname.replace(/\/+$/, '') || '/';
+      if (isKnownAppRoute(cleanPath)) {
+        const target = new URL(cleanPath + url.search, url.origin);
+        return Response.redirect(target.toString(), 301);
+      }
     }
 
     if (url.pathname === '/api/health') {
@@ -235,10 +308,23 @@ export default {
     const isHashedAsset = url.pathname.startsWith('/assets/');
 
     if (isHtml) {
+      // Eliminate Soft 404: return real HTTP 404 + noindex for unrecognized paths
+      if (!isKnownAppRoute(url.pathname)) {
+        return new Response(request.method === 'HEAD' ? null : NOT_FOUND_HTML, {
+          status: 404,
+          headers: {
+            ...SECURITY_HEADERS,
+            'Content-Type': 'text/html; charset=utf-8',
+            'Cache-Control': 'no-store',
+            'X-Robots-Tag': 'noindex, nofollow',
+          },
+        });
+      }
+
       const meta = getRouteSeoMeta(url.pathname);
-      const rewritten = applyEdgeSeoRewriter(assetResponse, meta);
+      const rewritten = applyEdgeSeoRewriter(assetResponse, meta, url.pathname);
       const extraHeaders = {
-        'Cache-Control': 'public, max-age=0, must-revalidate',
+        'Cache-Control': meta.isPrivate ? 'no-store' : 'public, max-age=0, must-revalidate',
         ...(meta.isPrivate ? { 'X-Robots-Tag': 'noindex, nofollow' } : {}),
       };
       return withSecurityHeaders(rewritten, extraHeaders);

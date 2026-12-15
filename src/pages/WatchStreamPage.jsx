@@ -349,7 +349,8 @@ export default function WatchStreamPage() {
       />
 
       <main className="sace-stage-wrap watch-stage-wrap">
-        <section className="sace-card viewer-card" aria-label="Live Camera Viewer">
+        <div className="sace-container">
+          <section className="sace-card viewer-card" aria-label="Live Camera Viewer">
           <div className="subpage-top-bar watch-subpage-bar">
             <div>
               <h1 className="subpage-title">{roomId || 'Live Camera'}</h1>
@@ -486,6 +487,7 @@ export default function WatchStreamPage() {
 
           {snapshotToast && <div className="inline-notice">{snapshotToast}</div>}
         </section>
+        </div>
       </main>
 
       <div className="desktop-only-block">

@@ -49,102 +49,99 @@ export default function LandingPage() {
 
   return (
     <div className="landing-scroll-shell">
-      {/* Above the Fold (100dvh): 100% faithful to mockup-app/1.jpg on Desktop & Scanning-First on Mobile */}
+      {/* Above the Fold (100dvh Zero-Scroll Architecture on 100% Zoom) */}
       <div className="sace-page landing-page-root">
         <BrandLogo
           rightSlot={
             <Link to="/scan" className="header-pill-btn desktop-only-inline">
-              <ScanLine size={16} />
-              <span>Scan QR</span>
+              <QrCode size={16} />
+              <span>Scan QR (Mobile)</span>
             </Link>
           }
         />
 
         <main className="sace-stage-wrap">
-          {/* Desktop View (> 768px): 100% faithful to mockup-app/1.jpg */}
-          <section
-            className="sace-card landing-desktop-view"
-            aria-label="Sacé Safe Café Camera Overview"
-          >
-            <div className="landing-top-row">
-              <div className="devices-pair-wrap">
-                <div className="devices-connector-arch" aria-hidden="true" />
+          <div className="sace-container">
+            {/* Unified Device-Aware Hero: Desktop 2-Col Camera-First / Mobile 1-Col Scanning-First */}
+            <section
+              className="sace-card landing-hero-card"
+              aria-label="Sacé Safe Café Camera Overview"
+            >
+              <div className="landing-hero-grid">
+                {/* Desktop & Tablet Visual (>= 768px) */}
+                <div className="devices-pair-wrap desktop-only-flex">
+                  <div className="devices-connector-arch" aria-hidden="true" />
 
-                <LaptopFrame caption="ur laptop camera">
-                  <CafeDemoIllustration />
-                </LaptopFrame>
-
-                <PhoneFrame caption="u on the toilet with ur phone">
-                  <div className="phone-preview-window">
+                  <LaptopFrame caption="1. Laptop (Camera)">
                     <CafeDemoIllustration />
+                  </LaptopFrame>
+
+                  <PhoneFrame caption="2. Your Phone (Live View)">
+                    <div className="phone-preview-window">
+                      <CafeDemoIllustration />
+                    </div>
+                  </PhoneFrame>
+                </div>
+
+                {/* Mobile Visual (< 768px) */}
+                <div className="mobile-hero-visual mobile-only-flex" aria-hidden="true">
+                  <div className="mobile-visual-tile mobile-visual-tile--qr">
+                    <QrCode size={32} strokeWidth={2.1} />
+                    <span>Laptop QR</span>
                   </div>
-                </PhoneFrame>
+                  <ChevronRight size={20} className="mobile-visual-arrow" />
+                  <div className="mobile-visual-tile mobile-visual-tile--phone">
+                    <Smartphone size={32} strokeWidth={2.1} />
+                    <span>Live View</span>
+                  </div>
+                </div>
+
+                {/* Shared Hero Copy (Single visible H1 across all viewports) */}
+                <div className="landing-copy-col">
+                  <h1 className="landing-headline">Keep an eye on your laptop.</h1>
+                  <p className="landing-lead">
+                    Monitor your desk live from your phone whenever you step away for a quick break.
+                  </p>
+
+                  {/* Desktop & Tablet Primary CTA */}
+                  <div className="landing-cta-group desktop-only-flex">
+                    <button
+                      type="button"
+                      className="sace-btn sace-btn-primary start-cam-btn"
+                      onClick={() => history.push('/permission')}
+                    >
+                      <Camera size={18} strokeWidth={2.2} />
+                      <span>Start Safe Camera</span>
+                    </button>
+                    <p className="landing-trust-note">
+                      100% peer-to-peer · Zero recording · Free
+                    </p>
+                  </div>
+
+                  {/* Mobile Device-Aware Primary CTA (Scan QR First) */}
+                  <div className="mobile-hero-actions mobile-only-flex">
+                    <button
+                      type="button"
+                      className="sace-btn sace-btn-primary mobile-primary-scan-btn"
+                      onClick={() => history.push('/scan')}
+                    >
+                      <ScanLine size={20} strokeWidth={2.3} />
+                      <span>Scan QR to Watch</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      className="mobile-secondary-cam-btn"
+                      onClick={() => history.push('/permission')}
+                    >
+                      <Camera size={16} />
+                      <span>Use this phone as camera</span>
+                    </button>
+                  </div>
+                </div>
               </div>
-
-              <p className="landing-copy">
-                <strong>watch</strong> on ur <strong>phone</strong> to keep your{' '}
-                <strong>laptop</strong> on the desk <strong>safe</strong> while u go the{' '}
-                <strong>toilet</strong> or else for a <strong>moment</strong>
-              </p>
-            </div>
-
-            <div className="landing-cta-wrap">
-              <button
-                type="button"
-                className="sace-btn sace-btn-cyan start-cam-btn"
-                onClick={() => history.push('/permission')}
-              >
-                <ChevronRight size={24} strokeWidth={3} />
-                <span>Start Safe Camera</span>
-              </button>
-            </div>
-          </section>
-
-          {/* Mobile View (<= 768px): Scanning-First 1-screen hero in the thumb zone */}
-          <section
-            className="sace-card landing-mobile-view"
-            aria-label="Scan Laptop QR Code"
-          >
-            <div className="mobile-hero-visual" aria-hidden="true">
-              <div className="mobile-visual-tile mobile-visual-tile--qr">
-                <QrCode size={34} strokeWidth={2.1} />
-                <span>Laptop QR</span>
-              </div>
-              <ChevronRight size={22} className="mobile-visual-arrow" />
-              <div className="mobile-visual-tile mobile-visual-tile--phone">
-                <Smartphone size={34} strokeWidth={2.1} />
-                <span>Watch Live</span>
-              </div>
-            </div>
-
-            <div className="mobile-hero-copy">
-              <h2 className="mobile-hero-title">Watch your laptop safely from afar</h2>
-              <p className="mobile-hero-desc">
-                Point your phone at the <strong>cyan QR code</strong> on your laptop to watch live
-                while you step away.
-              </p>
-            </div>
-
-            <div className="mobile-hero-actions">
-              <button
-                type="button"
-                className="sace-btn sace-btn-cyan mobile-primary-scan-btn"
-                onClick={() => history.push('/scan')}
-              >
-                <ScanLine size={22} strokeWidth={2.4} />
-                <span>Scan Laptop QR</span>
-              </button>
-
-              <button
-                type="button"
-                className="mobile-secondary-cam-btn"
-                onClick={() => history.push('/permission')}
-              >
-                <Camera size={16} />
-                <span>Or use this phone as camera</span>
-              </button>
-            </div>
-          </section>
+            </section>
+          </div>
         </main>
 
         <Footer />
@@ -152,12 +149,12 @@ export default function LandingPage() {
 
       {/* Below the Fold: Semantic SEO Guide, How It Works, Privacy, & FAQ */}
       <article className="seo-section-wrap" aria-label="About Sacé Safe Café Camera">
-        <div className="seo-container">
+        <div className="sace-container seo-container">
           <header className="seo-intro">
-            <span className="seo-eyebrow">FREE • ZERO INSTALL • PEER-TO-PEER</span>
-            <h1 className="seo-h1">
+            <span className="seo-eyebrow">FREE · ZERO INSTALL · PEER-TO-PEER</span>
+            <h2 className="seo-h1">
               Safe Café Camera — Watch Your Laptop Safely From Your Phone
-            </h1>
+            </h2>
             <p className="seo-lead">
               Working from a café, library, or coworking space and need a quick restroom or coffee
               break? <strong>Sacé</strong> turns your laptop webcam into a private live security
@@ -207,7 +204,7 @@ export default function LandingPage() {
             </h2>
             <div className="seo-features-grid">
               <div className="seo-card">
-                <ShieldCheck size={22} color="#5ce1e6" />
+                <ShieldCheck size={22} color="#4ce0e8" />
                 <h3>100% Peer-to-Peer WebRTC</h3>
                 <p>
                   Video streams directly between your devices. Zero footage is recorded, stored, or
@@ -215,7 +212,7 @@ export default function LandingPage() {
                 </p>
               </div>
               <div className="seo-card">
-                <MonitorOff size={22} color="#5ce1e6" />
+                <MonitorOff size={22} color="#4ce0e8" />
                 <h3>Discreet Blank Screen Mode</h3>
                 <p>
                   Hides your open work behind a matte black display with Wake Lock enabled—press{' '}
@@ -223,7 +220,7 @@ export default function LandingPage() {
                 </p>
               </div>
               <div className="seo-card">
-                <Wifi size={22} color="#5ce1e6" />
+                <Wifi size={22} color="#4ce0e8" />
                 <h3>Local LAN First, Mobile Ready</h3>
                 <p>
                   Uses direct Local LAN over café Wi-Fi for ultra-low latency, and supports zoom,
@@ -231,7 +228,7 @@ export default function LandingPage() {
                 </p>
               </div>
               <div className="seo-card">
-                <Lock size={22} color="#5ce1e6" />
+                <Lock size={22} color="#4ce0e8" />
                 <h3>Private Cryptographic Rooms</h3>
                 <p>
                   Every QR session uses a fresh random room ID that expires the moment you click{' '}

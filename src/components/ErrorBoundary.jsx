@@ -28,13 +28,20 @@ export default class ErrorBoundary extends React.Component {
             role="alert"
           >
             <h1 style={{ margin: '0 0 10px', fontSize: '1.35rem' }}>Something went wrong</h1>
-            <p style={{ margin: '0 0 24px', color: '#b8b8b8', fontSize: '0.92rem', lineHeight: 1.5 }}>
+            <p
+              style={{
+                margin: '0 0 24px',
+                color: 'var(--text-secondary)',
+                fontSize: '0.92rem',
+                lineHeight: 1.5,
+              }}
+            >
               Sacé encountered an unexpected display error. Reload to start a fresh safe camera
               session.
             </p>
             <button
               type="button"
-              className="sace-btn sace-btn-cyan sace-btn-sm"
+              className="sace-btn sace-btn-primary sace-btn-sm"
               onClick={this.handleReload}
             >
               Reload Sacé

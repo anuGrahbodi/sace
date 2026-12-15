@@ -348,7 +348,8 @@ export default function ScanQRPage() {
       </div>
 
       <main className="sace-stage-wrap scan-stage-wrap">
-        <section className="sace-card scanner-card" aria-label="QR Code Camera Scanner">
+        <div className="sace-container">
+          <section className="sace-card scanner-card" aria-label="QR Code Camera Scanner">
           {/* Desktop Card Header */}
           <div className="subpage-top-bar desktop-only-flex">
             <div>
@@ -508,6 +509,7 @@ export default function ScanQRPage() {
             {manualError && <div className="inline-notice danger">{manualError}</div>}
           </div>
         </section>
+        </div>
       </main>
 
       <div className="desktop-only-block">

@@ -186,30 +186,22 @@ export function CafeDemoIllustration() {
 }
 
 /**
- * Bold organic hand-drawn checkbox + oversized checkmark matching mockup-app/4.jpg
+ * Clean high-contrast Emerald check icon matching Design System v1.0.0 (--status-live #34D399)
  */
 export function ConnectedCheckIcon() {
   return (
     <svg
-      viewBox="0 0 200 200"
+      viewBox="0 0 120 120"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className="connected-check-svg"
       aria-hidden="true"
     >
-      {/* Rounded organic brush square */}
+      <circle cx="60" cy="60" r="46" stroke="#34d399" strokeWidth="5.5" fill="rgba(52, 211, 153, 0.12)" />
       <path
-        d="M44 68 C64 60, 102 54, 130 58 C139 86, 141 128, 135 158 C106 164, 68 168, 46 164 C39 136, 38 98, 44 68 Z"
-        stroke="#2f3333"
-        strokeWidth="12.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      {/* Oversized bold checkmark extending higher top-right */}
-      <path
-        d="M66 102 L86 134 C104 98, 132 54, 166 20"
-        stroke="#2f3333"
-        strokeWidth="13"
+        d="M39 61 L53 75 L82 46"
+        stroke="#34d399"
+        strokeWidth="7"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

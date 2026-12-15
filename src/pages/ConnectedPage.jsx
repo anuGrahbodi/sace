@@ -73,56 +73,57 @@ export default function ConnectedPage() {
       />
 
       <main className="sace-stage-wrap">
-        <section className="sace-card" aria-label="Camera Connected">
-          <div className="connected-row">
-            <LaptopFrame caption="this device's cam">
-              <video
-                ref={videoRef}
-                autoPlay
-                playsInline
-                muted
-                className={facingMode === 'user' ? 'video-mirrored' : ''}
-              />
-            </LaptopFrame>
+        <div className="sace-container">
+          <section className="sace-card" aria-label="Camera Connected">
+            <div className="connected-row">
+              <LaptopFrame caption="1. Laptop (Camera)">
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  className={facingMode === 'user' ? 'video-mirrored' : ''}
+                />
+              </LaptopFrame>
 
-            <div className="connected-status-box" role="status" aria-live="polite">
-              <ConnectedCheckIcon />
-              <p className="connected-label">connected</p>
-              {viewerCount > 1 && (
-                <span className="connected-subcount">{viewerCount} devices watching</span>
-              )}
-            </div>
-
-            <div className="connected-actions-col">
-              <div className="connected-action-group">
-                <button
-                  type="button"
-                  className="sace-btn sace-btn-cyan"
-                  onClick={handleOpenBlankScreen}
-                >
-                  Open blank screen
-                </button>
-                <p className="connected-action-desc">
-                  the laptop in blank screen and the web still works on the background, makes your
-                  device safer!
-                </p>
+              <div className="connected-status-box" role="status" aria-live="polite">
+                <ConnectedCheckIcon />
+                <p className="connected-label">Connected</p>
+                {viewerCount > 1 && (
+                  <span className="connected-subcount">{viewerCount} devices watching</span>
+                )}
               </div>
 
-              <div className="connected-action-group">
-                <button
-                  type="button"
-                  className="sace-btn sace-btn-red"
-                  onClick={handleDisconnect}
-                >
-                  Disconnect
-                </button>
-                <p className="connected-action-desc">
-                  disconnect, and connect to another device, or just to stop the cam.
-                </p>
+              <div className="connected-actions-col">
+                <div className="connected-action-group">
+                  <button
+                    type="button"
+                    className="sace-btn sace-btn-primary"
+                    onClick={handleOpenBlankScreen}
+                  >
+                    Open blank screen
+                  </button>
+                  <p className="connected-action-desc">
+                    Turns your display black while live streaming stays active in the background.
+                  </p>
+                </div>
+
+                <div className="connected-action-group">
+                  <button
+                    type="button"
+                    className="sace-btn sace-btn-red"
+                    onClick={handleDisconnect}
+                  >
+                    Disconnect
+                  </button>
+                  <p className="connected-action-desc">
+                    End this session and generate a fresh QR code for another device.
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
       </main>
 
       <Footer />
