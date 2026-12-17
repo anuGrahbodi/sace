@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useHistory } from 'react-router-dom';
+import { X } from 'lucide-react';
 import { useBroadcasterSession } from '../context/BroadcasterSessionContext';
 
 export default function BlankScreenPage() {
@@ -113,8 +114,10 @@ export default function BlankScreenPage() {
       onDoubleClick={exitBlankScreen}
       onTouchEnd={handleTouchEnd}
       role="region"
-      aria-label="Blank Screen Mode — Press Escape to exit"
+      aria-label="Blank Screen Mode — Press Escape or double-tap to exit"
     >
+      <h1 className="sr-only">Blank Screen Mode</h1>
+
       <video
         ref={keeperVideoRef}
         autoPlay
@@ -125,26 +128,40 @@ export default function BlankScreenPage() {
       />
 
       <div className={`blank-notice-wrapper ${noticeVisible ? '' : 'hidden'}`}>
-        <button
-          type="button"
-          className="blank-close-x"
-          onClick={(e) => {
-            e.stopPropagation();
-            setNoticeVisible(false);
-          }}
-          onTouchEnd={(e) => e.stopPropagation()}
-          aria-label="Hide notice"
-        >
-          ×
-        </button>
-
         <div className="blank-notice-box">
-          <span className="blank-countdown">{countdown}</span>
+          <div className="blank-notice-top">
+            <span className="status-pill live">
+              <span className="status-dot" />
+              <span>Camera broadcasting</span>
+            </span>
+
+            <button
+              type="button"
+              className="blank-close-x"
+              onClick={(e) => {
+                e.stopPropagation();
+                setNoticeVisible(false);
+              }}
+              onTouchEnd={(e) => e.stopPropagation()}
+              aria-label="Hide notice now"
+            >
+              <X size={18} />
+            </button>
+          </div>
+
           <p className="blank-hint-text">
-            Press Esc to exit
-            <br />
-            blank screen mode
+            Press <strong>Esc</strong> or <strong>double-tap</strong> anywhere to exit blank screen
+            mode.
           </p>
+
+          <p className="blank-hint-sub">Hiding this notice in {countdown}s for true OLED stealth.</p>
+
+          <div className="blank-progress-track" aria-hidden="true">
+            <div
+              className="blank-progress-fill"
+              style={{ width: `${Math.max(0, (countdown / 10) * 100)}%` }}
+            />
+          </div>
         </div>
       </div>
     </div>

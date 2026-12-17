@@ -35,7 +35,9 @@ export default function WatchStreamPage() {
   const mountedRef = useRef(true);
 
   const [streamStatus, setStreamStatus] = useState('connecting');
-  const [statusMessage, setStatusMessage] = useState('Connecting over Local LAN...');
+  const [statusMessage, setStatusMessage] = useState(() =>
+    isPublicHostname() ? 'Connecting securely peer-to-peer...' : 'Connecting over Local LAN...'
+  );
   const [remoteStream, setRemoteStream] = useState(null);
   const [isMuted, setIsMuted] = useState(true);
   const [fillMode, setFillMode] = useState(false);
@@ -324,18 +326,22 @@ export default function WatchStreamPage() {
   const pillClass =
     streamStatus === 'live'
       ? 'live'
+      : streamStatus === 'waiting'
+      ? 'warn'
       : streamStatus === 'closed' || streamStatus === 'offline'
       ? 'danger'
       : '';
 
   const pillLabel =
     streamStatus === 'live'
-      ? 'LIVE'
+      ? 'Live'
+      : streamStatus === 'waiting'
+      ? 'Waiting'
       : streamStatus === 'closed'
-      ? 'disconnected'
+      ? 'Ended'
       : streamStatus === 'offline'
-      ? 'offline'
-      : 'connecting...';
+      ? 'Offline'
+      : 'Connecting...';
 
   return (
     <div className="sace-page watch-page-root">
@@ -351,142 +357,155 @@ export default function WatchStreamPage() {
       <main className="sace-stage-wrap watch-stage-wrap">
         <div className="sace-container">
           <section className="sace-card viewer-card" aria-label="Live Camera Viewer">
-          <div className="subpage-top-bar watch-subpage-bar">
-            <div>
-              <h1 className="subpage-title">{roomId || 'Live Camera'}</h1>
-              <p className="subpage-subtitle">{statusMessage}</p>
+            <div className="subpage-top-bar watch-subpage-bar">
+              <div>
+                <h1 className="subpage-title">{roomId || 'Live Camera'}</h1>
+                <p className="subpage-subtitle desktop-only-block">
+                  {remoteStream ? statusMessage : 'Peer-to-peer live monitor · Screen Wake Lock active'}
+                </p>
+              </div>
+              <span className={`status-pill ${pillClass}`} role="status" aria-live="polite">
+                <span className="status-dot" />
+                <span>{pillLabel}</span>
+              </span>
             </div>
-            <span className={`status-pill ${pillClass}`}>
-              <span className="status-dot" />
-              <span>{pillLabel}</span>
-            </span>
-          </div>
 
-          <div className="viewer-stage-shell">
-            <div className="laptop-top-bar desktop-only-flex">
-              <span className="laptop-cam-dot" aria-hidden="true" />
-              <div className="laptop-wifi-wrap">
-                <WifiGlyph size={20} />
+            <div className="viewer-stage-shell">
+              <div className="laptop-top-bar desktop-only-flex">
+                <span className="laptop-bar-label">P2P Encrypted · Screen Awake</span>
+                <span className="laptop-cam-dot" aria-hidden="true" />
+                <div className="laptop-wifi-wrap">
+                  <WifiGlyph size={18} />
+                </div>
+              </div>
+
+              <div
+                className="viewer-video-stage"
+                ref={stageRef}
+                onDoubleClick={() => remoteStream && handleToggleFillMode()}
+                onTouchEnd={handleVideoTouchEnd}
+              >
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
+                  muted={isMuted}
+                  className={fillMode ? 'viewer-video-cover' : ''}
+                />
+
+                {/* One-tap unmute helper pill when stream starts muted on mobile */}
+                {remoteStream && isMuted && (
+                  <button
+                    type="button"
+                    className="viewer-unmute-pill"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleToggleMute();
+                    }}
+                    onTouchEnd={(e) => e.stopPropagation()}
+                  >
+                    <VolumeX size={15} />
+                    <span>Tap for sound</span>
+                  </button>
+                )}
+
+                {!remoteStream && (
+                  <div className="viewport-overlay-msg">
+                    <Wifi
+                      size={32}
+                      color={
+                        streamStatus === 'waiting'
+                          ? '#fbbf24'
+                          : streamStatus === 'closed' || streamStatus === 'offline'
+                          ? '#fb7185'
+                          : '#4ce0e8'
+                      }
+                    />
+                    <p style={{ margin: 0, maxWidth: 320 }}>{statusMessage}</p>
+                    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
+                      <button
+                        type="button"
+                        className="sace-btn sace-btn-primary sace-btn-sm"
+                        onClick={handleReconnect}
+                      >
+                        <RefreshCw size={14} />
+                        <span>Reconnect</span>
+                      </button>
+                      <Link to="/scan" className="sace-btn sace-btn-secondary sace-btn-sm">
+                        <ScanLine size={14} />
+                        <span>Scan QR</span>
+                      </Link>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
-            <div
-              className="viewer-video-stage"
-              ref={stageRef}
-              onDoubleClick={() => remoteStream && handleToggleFillMode()}
-              onTouchEnd={handleVideoTouchEnd}
-            >
-              <video
-                ref={videoRef}
-                autoPlay
-                playsInline
-                muted={isMuted}
-                className={fillMode ? 'viewer-video-cover' : ''}
-              />
-
-              {/* One-tap unmute helper pill when stream starts muted on mobile */}
-              {remoteStream && isMuted && (
+            <div className="viewer-controls-row">
+              <div className="viewer-controls-left">
                 <button
                   type="button"
-                  className="viewer-unmute-pill"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleToggleMute();
-                  }}
-                  onTouchEnd={(e) => e.stopPropagation()}
+                  className={`sace-btn sace-btn-sm ${isMuted ? 'sace-btn-secondary' : 'sace-btn-primary'}`}
+                  onClick={handleToggleMute}
+                  disabled={!remoteStream}
                 >
-                  <VolumeX size={15} />
-                  <span>Tap for sound</span>
+                  {isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+                  <span>{isMuted ? 'Unmute' : 'Sound'}</span>
                 </button>
-              )}
 
-              {!remoteStream && (
-                <div className="viewport-overlay-msg">
-                  <Wifi size={34} color="#5ce1e6" />
-                  <p style={{ margin: 0, maxWidth: 320 }}>{statusMessage}</p>
-                  <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
-                    <button
-                      type="button"
-                      className="sace-btn sace-btn-cyan sace-btn-sm"
-                      onClick={handleReconnect}
-                    >
-                      <RefreshCw size={14} />
-                      <span>Reconnect</span>
-                    </button>
-                    <Link to="/scan" className="sace-btn sace-btn-dark sace-btn-sm">
-                      <ScanLine size={14} />
-                      <span>Scan QR</span>
-                    </Link>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
+                <button
+                  type="button"
+                  className={`sace-btn sace-btn-sm ${fillMode ? 'sace-btn-primary' : 'sace-btn-secondary'}`}
+                  onClick={handleToggleFillMode}
+                  disabled={!remoteStream}
+                  title="Toggle fit or fill zoom"
+                >
+                  {fillMode ? <Shrink size={16} /> : <Expand size={16} />}
+                  <span>{fillMode ? 'Fit' : 'Zoom'}</span>
+                </button>
 
-          <div className="viewer-controls-row">
-            <div className="viewer-controls-left">
-              <button
-                type="button"
-                className={`sace-btn sace-btn-sm ${isMuted ? 'sace-btn-dark' : 'sace-btn-cyan'}`}
-                onClick={handleToggleMute}
-                disabled={!remoteStream}
-              >
-                {isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
-                <span>{isMuted ? 'Unmute' : 'Sound On'}</span>
-              </button>
+                <button
+                  type="button"
+                  className="sace-btn sace-btn-secondary sace-btn-sm"
+                  onClick={handleSnapshot}
+                  disabled={!remoteStream}
+                >
+                  <Download size={16} />
+                  <span>Snap</span>
+                </button>
 
-              <button
-                type="button"
-                className={`sace-btn sace-btn-sm ${fillMode ? 'sace-btn-cyan' : 'sace-btn-dark'}`}
-                onClick={handleToggleFillMode}
-                disabled={!remoteStream}
-                title="Toggle fit or fill zoom"
-              >
-                {fillMode ? <Shrink size={16} /> : <Expand size={16} />}
-                <span>{fillMode ? 'Fit' : 'Zoom'}</span>
-              </button>
+                <button
+                  type="button"
+                  className="sace-btn sace-btn-secondary sace-btn-sm"
+                  onClick={handleToggleFullscreen}
+                  disabled={!remoteStream}
+                >
+                  {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+                  <span>{isFullscreen ? 'Exit' : 'Full'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="sace-btn sace-btn-secondary sace-btn-sm"
+                  onClick={handleReconnect}
+                  title="Reconnect live stream"
+                >
+                  <RefreshCw size={15} />
+                  <span>Refresh</span>
+                </button>
+              </div>
 
               <button
                 type="button"
-                className="sace-btn sace-btn-dark sace-btn-sm"
-                onClick={handleSnapshot}
-                disabled={!remoteStream}
+                className="sace-btn sace-btn-danger-outline sace-btn-sm viewer-disconnect-btn"
+                onClick={handleDisconnect}
               >
-                <Download size={16} />
-                <span>Snap</span>
-              </button>
-
-              <button
-                type="button"
-                className="sace-btn sace-btn-dark sace-btn-sm"
-                onClick={handleToggleFullscreen}
-                disabled={!remoteStream}
-              >
-                {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
-                <span>{isFullscreen ? 'Exit' : 'Full'}</span>
-              </button>
-
-              <button
-                type="button"
-                className="sace-btn sace-btn-dark sace-btn-sm desktop-only-inline"
-                onClick={handleReconnect}
-              >
-                <RefreshCw size={15} />
-                <span>Refresh</span>
+                Disconnect
               </button>
             </div>
 
-            <button
-              type="button"
-              className="sace-btn sace-btn-red sace-btn-sm viewer-disconnect-btn"
-              onClick={handleDisconnect}
-            >
-              Disconnect
-            </button>
-          </div>
-
-          {snapshotToast && <div className="inline-notice">{snapshotToast}</div>}
-        </section>
+            {snapshotToast && <div className="inline-notice">{snapshotToast}</div>}
+          </section>
         </div>
       </main>
 

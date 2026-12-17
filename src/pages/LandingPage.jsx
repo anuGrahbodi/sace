@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Link, useHistory } from 'react-router-dom';
 import {
+  ArrowDown,
   Camera,
   ChevronRight,
   Lock,
@@ -13,7 +14,12 @@ import {
 } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
 import Footer from '../components/Footer';
-import { CafeDemoIllustration, LaptopFrame, PhoneFrame } from '../components/DeviceFrames';
+import {
+  CafeDemoIllustration,
+  LaptopFrame,
+  PhoneFrame,
+  PhoneLiveMockup,
+} from '../components/DeviceFrames';
 import { useBroadcasterSession } from '../context/BroadcasterSessionContext';
 
 const FAQ_ITEMS = [
@@ -52,6 +58,7 @@ export default function LandingPage() {
       {/* Above the Fold (100dvh Zero-Scroll Architecture on 100% Zoom) */}
       <div className="sace-page landing-page-root">
         <BrandLogo
+          keepTaglineOnMobile
           rightSlot={
             <Link to="/scan" className="header-pill-btn desktop-only-inline">
               <QrCode size={16} />
@@ -76,10 +83,10 @@ export default function LandingPage() {
                     <CafeDemoIllustration />
                   </LaptopFrame>
 
-                  <PhoneFrame caption="2. Your Phone (Live View)">
-                    <div className="phone-preview-window">
+                  <PhoneFrame caption="2. Phone (Live View)">
+                    <PhoneLiveMockup>
                       <CafeDemoIllustration />
-                    </div>
+                    </PhoneLiveMockup>
                   </PhoneFrame>
                 </div>
 
@@ -144,11 +151,21 @@ export default function LandingPage() {
           </div>
         </main>
 
-        <Footer />
+        <div className="landing-fold-bar">
+          <div className="sace-container landing-fold-inner">
+            <p className="landing-fold-meta">
+              Watch from afar and leave your stuff safely · Free &amp; open-source
+            </p>
+            <a href="#how-it-works" className="landing-scroll-cue">
+              <span>How it works</span>
+              <ArrowDown size={14} />
+            </a>
+          </div>
+        </div>
       </div>
 
-      {/* Below the Fold: Semantic SEO Guide, How It Works, Privacy, & FAQ */}
-      <article className="seo-section-wrap" aria-label="About Sacé Safe Café Camera">
+      {/* Below the Fold: Semantic SEO Guide, How It Works, Privacy, FAQ & Closing CTA */}
+      <article id="how-it-works" className="seo-section-wrap" aria-label="About Sacé Safe Café Camera">
         <div className="sace-container seo-container">
           <header className="seo-intro">
             <span className="seo-eyebrow">FREE · ZERO INSTALL · PEER-TO-PEER</span>
@@ -251,8 +268,31 @@ export default function LandingPage() {
               ))}
             </div>
           </section>
+
+          <section className="seo-closing-cta" aria-label="Get started with Sacé">
+            <div className="seo-closing-copy">
+              <h2>Ready to step away safely?</h2>
+              <p>Turn your laptop webcam into a private café monitor in seconds—free, zero install.</p>
+            </div>
+            <div className="seo-closing-actions">
+              <button
+                type="button"
+                className="sace-btn sace-btn-primary"
+                onClick={() => history.push('/permission')}
+              >
+                <Camera size={18} strokeWidth={2.2} />
+                <span>Start Safe Camera</span>
+              </button>
+              <Link to="/scan" className="sace-btn sace-btn-secondary">
+                <QrCode size={16} />
+                <span>Scan QR</span>
+              </Link>
+            </div>
+          </section>
         </div>
       </article>
+
+      <Footer />
     </div>
   );
 }

@@ -50,9 +50,9 @@ export function LaptopFrame({ children, caption }) {
   );
 }
 
-export function PhoneFrame({ children, caption, variant = 'preview' }) {
+export function PhoneFrame({ children, caption, variant = 'preview', className = '' }) {
   return (
-    <div className="device-block phone-block">
+    <div className={`device-block phone-block ${className}`.trim()}>
       <div className={`phone-shell phone-shell--${variant}`}>
         <div className="phone-top-bar">
           <WifiGlyph size={18} />
@@ -63,6 +63,26 @@ export function PhoneFrame({ children, caption, variant = 'preview' }) {
         </div>
       </div>
       {caption && <p className="device-caption">{caption}</p>}
+    </div>
+  );
+}
+
+export function PhoneLiveMockup({ children }) {
+  return (
+    <div className="phone-live-mockup">
+      <div className="phone-live-topbar" aria-hidden="true">
+        <span className="phone-live-badge">
+          <span className="phone-live-badge-dot" />
+          LIVE
+        </span>
+        <span className="phone-live-p2p">P2P</span>
+      </div>
+      <div className="phone-preview-window">{children}</div>
+      <div className="phone-live-bottombar" aria-hidden="true">
+        <span className="phone-mini-ctrl" />
+        <span className="phone-mini-ctrl" />
+        <span className="phone-mini-ctrl phone-mini-ctrl--end" />
+      </div>
     </div>
   );
 }
@@ -118,7 +138,7 @@ export function CafeDemoIllustration() {
 
       {/* Subtle framed wall art in background */}
       <rect x="108" y="34" width="66" height="48" rx="4" fill="#3a2e25" stroke="#806751" strokeWidth="3" />
-      <circle cx="132" cy="56" r="10" fill="#5ce1e6" opacity="0.45" />
+      <circle cx="132" cy="56" r="10" fill="#4ce0e8" opacity="0.45" />
       <path d="M116 74 L138 56 L154 68 L166 58 L168 74 Z" fill="#a88464" opacity="0.55" />
 
       {/* Person 1 (left — smiling towards webcam) */}

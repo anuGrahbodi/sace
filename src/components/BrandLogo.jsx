@@ -2,7 +2,7 @@ import React from 'react';
 import { useHistory } from 'react-router-dom';
 import { useBroadcasterSession } from '../context/BroadcasterSessionContext';
 
-export default function BrandLogo({ rightSlot = null }) {
+export default function BrandLogo({ rightSlot = null, keepTaglineOnMobile = false }) {
   const history = useHistory();
   const { stopSession } = useBroadcasterSession();
 
@@ -15,7 +15,9 @@ export default function BrandLogo({ rightSlot = null }) {
   return (
     <div className="sace-header-shell">
       <div className="sace-container">
-        <header className="sace-header">
+        <header
+          className={`sace-header ${rightSlot && !keepTaglineOnMobile ? 'sace-header--has-right' : ''}`}
+        >
           <a
             href="/"
             className="sace-logo"

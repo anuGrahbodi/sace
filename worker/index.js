@@ -38,20 +38,32 @@ const NOT_FOUND_HTML = `<!DOCTYPE html>
     <meta name="robots" content="noindex, nofollow" />
     <title>404 — Page Not Found | Sacé Safe Café Camera</title>
     <style>
-      body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #0b0d0e; color: #f4f7f8; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; padding: 24px; }
-      main { max-width: 440px; width: 100%; background: #16191b; border: 1px solid #2a3035; border-radius: 20px; padding: 36px 28px; text-align: center; }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; background: #0b0d0e; color: #f4f7f8; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; padding: 24px; }
+      .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #f4f7f8; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+      .sa { background: #4ce0e8; color: #0b0d0e; border-radius: 6px; padding: 2px 7px 3px; line-height: 1.1; }
+      .div { color: #384148; font-weight: 400; }
+      .tag { color: #b0b9c1; font-weight: 400; font-size: 16px; }
+      main { max-width: 440px; width: 100%; background: #16191b; border: 1px solid #2a3035; border-radius: 20px; padding: 36px 28px; text-align: center; box-shadow: 0 24px 48px -12px rgba(0,0,0,0.55); }
       .badge { display: inline-block; padding: 4px 10px; border-radius: 6px; background: rgba(76, 224, 232, 0.14); color: #4ce0e8; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; margin-bottom: 12px; }
-      h1 { margin: 0 0 10px; font-size: 24px; line-height: 1.25; }
+      h1 { margin: 0 0 10px; font-size: 24px; line-height: 1.25; letter-spacing: -0.02em; }
       p { margin: 0 0 24px; color: #b0b9c1; font-size: 15px; line-height: 1.55; }
-      a { display: inline-flex; align-items: center; justify-content: center; height: 46px; padding: 0 24px; border-radius: 12px; background: #4ce0e8; color: #0b0d0e; font-weight: 700; font-size: 15px; text-decoration: none; }
+      .cta { display: inline-flex; align-items: center; justify-content: center; height: 46px; padding: 0 24px; border-radius: 12px; background: #4ce0e8; color: #0b0d0e; font-weight: 700; font-size: 15px; text-decoration: none; transition: background 150ms ease, transform 150ms ease, box-shadow 150ms ease; }
+      .cta:hover { background: #74ebf1; transform: translateY(-1px); box-shadow: 0 0 24px rgba(76, 224, 232, 0.25); }
+      .cta:focus-visible { outline: 2px solid #4ce0e8; outline-offset: 3px; }
     </style>
   </head>
   <body>
+    <a href="/" class="brand" aria-label="Sacé — Safe Café Camera Home">
+      <span><span class="sa">Sa</span> cé</span>
+      <span class="div" aria-hidden="true">|</span>
+      <span class="tag">Safe Café Camera</span>
+    </a>
     <main>
       <span class="badge">404 NOT FOUND</span>
       <h1>This page doesn&apos;t exist.</h1>
       <p>The link may be broken or the camera session has ended. Return to Sacé to start or scan a live safe camera.</p>
-      <a href="/">Back to Sacé</a>
+      <a href="/" class="cta">Back to Sacé</a>
     </main>
   </body>
 </html>`;

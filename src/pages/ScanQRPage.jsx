@@ -329,9 +329,39 @@ export default function ScanQRPage() {
     setManualError('');
     const ok = handleDecodedPayload(manualInput, { withLockFeedback: false });
     if (!ok) {
-      setManualError('Enter a valid Room Code (e.g. CAFE-7K4M) or Sacé watch link.');
+      setManualError('Enter a valid Room Code (e.g. CAFE-7K4M-9X2P) or Sacé watch link.');
     }
   }
+
+  const desktopPillClass = scanLocked
+    ? 'live'
+    : cameraError
+    ? 'danger'
+    : cameraReady
+    ? 'live'
+    : '';
+  const desktopPillLabel = scanLocked
+    ? 'QR Locked!'
+    : cameraError
+    ? 'Camera Blocked'
+    : cameraReady
+    ? 'Scanning QR'
+    : 'Starting...';
+
+  const mobilePillClass = scanLocked
+    ? 'locked'
+    : cameraError
+    ? 'danger'
+    : cameraReady
+    ? 'live'
+    : '';
+  const mobilePillLabel = scanLocked
+    ? 'QR Detected!'
+    : cameraError
+    ? 'Camera Blocked'
+    : cameraReady
+    ? 'Scanning QR'
+    : 'Starting...';
 
   return (
     <div className="sace-page scan-page-root">
@@ -360,13 +390,13 @@ export default function ScanQRPage() {
             </div>
 
             <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-              <span className={`status-pill ${cameraReady ? 'live' : ''}`}>
+              <span className={`status-pill ${desktopPillClass}`} role="status" aria-live="polite">
                 <span className="status-dot" />
-                <span>{scanLocked ? 'qr locked!' : cameraReady ? 'scanning...' : 'starting cam'}</span>
+                <span>{desktopPillLabel}</span>
               </span>
               <button
                 type="button"
-                className="sace-btn sace-btn-dark sace-btn-sm"
+                className="sace-btn sace-btn-secondary sace-btn-sm"
                 onClick={handleSwitchLens}
               >
                 <RefreshCcw size={14} />
@@ -387,9 +417,9 @@ export default function ScanQRPage() {
                   <ArrowLeft size={20} />
                 </Link>
 
-                <span className={`scanner-float-pill ${scanLocked ? 'locked' : cameraReady ? 'live' : ''}`}>
+                <span className={`scanner-float-pill ${mobilePillClass}`} role="status" aria-live="polite">
                   <span className="status-dot" />
-                  <span>{scanLocked ? 'QR Detected!' : cameraReady ? 'Scanning QR' : 'Starting...'}</span>
+                  <span>{mobilePillLabel}</span>
                 </span>
 
                 <div className="scanner-topbar-spacer" aria-hidden="true" />
@@ -420,15 +450,15 @@ export default function ScanQRPage() {
               {/* Camera Error / Starting Overlay */}
               {!cameraReady && (
                 <div className="viewport-overlay-msg">
-                  <Camera size={36} color="#5ce1e6" />
+                  <Camera size={34} color={cameraError ? '#fb7185' : '#4ce0e8'} />
                   <p style={{ margin: 0, maxWidth: 320 }}>
                     {cameraError || 'Opening camera scanner... please allow camera access.'}
                   </p>
-                  <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
+                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
                     {cameraError && (
                       <button
                         type="button"
-                        className="sace-btn sace-btn-cyan sace-btn-sm"
+                        className="sace-btn sace-btn-primary sace-btn-sm"
                         onClick={() => startScanner(facingMode)}
                       >
                         Try Again
@@ -436,7 +466,7 @@ export default function ScanQRPage() {
                     )}
                     <button
                       type="button"
-                      className="sace-btn sace-btn-dark sace-btn-sm mobile-only-inline"
+                      className="sace-btn sace-btn-secondary sace-btn-sm mobile-only-inline"
                       onClick={() => setManualSheetOpen(true)}
                     >
                       <Keyboard size={15} />
@@ -494,7 +524,7 @@ export default function ScanQRPage() {
               <input
                 type="text"
                 className="sace-input"
-                placeholder="CAFE-7K4M"
+                placeholder="CAFE-7K4M-9X2P"
                 value={manualInput}
                 onChange={(e) => {
                   setManualInput(e.target.value);
@@ -502,7 +532,7 @@ export default function ScanQRPage() {
                 }}
                 aria-label="Room Code or URL"
               />
-              <button type="submit" className="sace-btn sace-btn-cyan sace-btn-sm">
+              <button type="submit" className="sace-btn sace-btn-primary sace-btn-sm">
                 Watch Live
               </button>
             </form>
@@ -539,13 +569,13 @@ export default function ScanQRPage() {
               </button>
             </div>
             <p className="mobile-sheet-desc">
-              Type the code shown on your laptop (e.g. <strong>CAFE-7K4M</strong>) or paste the watch link.
+              Type the code shown on your laptop (e.g. <strong>CAFE-7K4M-9X2P</strong>) or paste the watch link.
             </p>
             <form className="mobile-sheet-form" onSubmit={handleManualSubmit}>
               <input
                 type="text"
                 className="sace-input"
-                placeholder="CAFE-7K4M"
+                placeholder="CAFE-7K4M-9X2P"
                 autoFocus
                 autoCapitalize="characters"
                 autoCorrect="off"
@@ -558,7 +588,7 @@ export default function ScanQRPage() {
                 aria-label="Room Code or URL"
               />
               {manualError && <div className="inline-notice danger">{manualError}</div>}
-              <button type="submit" className="sace-btn sace-btn-cyan" style={{ width: '100%' }}>
+              <button type="submit" className="sace-btn sace-btn-primary" style={{ width: '100%' }}>
                 Watch Live Camera
               </button>
             </form>
